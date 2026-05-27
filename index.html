@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>醫院評鑑補充資料表系統</title>
+    <style>
+        :root {
+            --primary-color: #005a9c;
+            --secondary-color: #f0f7fc;
+            --border-color: #cccccc;
+            --text-color: #333333;
+            --success-color: #28a745;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+            background-color: #f8f9fa;
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .section-title {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 20px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .subsection {
+            background-color: var(--secondary-color);
+            border-left: 5px solid var(--primary-color);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #004070;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="number"], select {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(0,90,156,0.2);
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .input-group .unit {
+            background: #e9ecef;
+            border: 1px solid var(--border-color);
+            border-left: none;
+            padding: 10px 15px;
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        /* 表格共用樣式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .data-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .data-table td input {
+            width: 85px;
+            padding: 6px;
+            text-align: right;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .readonly-cell {
+            background-color: #f9f9f9;
+            font-weight: bold;
+            color: #005a9c;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: bold;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #004475;
+        }
+
+        .btn-export {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-export:hover {
+            background-color: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>醫院評鑑補充資料表</h1>
+    <div class="subtitle">品質管理與流程效率監測系統</div>
+
+    <form id="evaluationForm">
+        <div class="section-title">第一篇 經營管理</div>
+
+        <div class="form-grid" style="margin-bottom: 10px;">
+            <div class="form-group full-width">
+                <label for="year_period" style="color: var(--primary-color); font-weight: bold; font-size: 16px;">請選擇本次主要填報/匯出年度別：</label>
+                <select id="year_period" required>
+                    <option value="113.1.1~113.12.31">113.1.1 ~ 113.12.31</option>
+                    <option value="114.1.1~114.12.31">114.1.1 ~ 114.12.31</option>
+                    <option value="115.1.1~115.12.31" selected>115.1.1 ~ 115.12.31</option>
+                    <option value="116.1.1~116.12.31">116.1.1 ~ 116.12.31</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="subsection">1.1 門診病人等候時間統計</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="wait_new_patient">初診病人的門診等候時間</label>
+                <div class="input-group">
+                    <input type="number" id="wait_new_patient" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="wait_return_patient">複診病人的門診等候時間</label>
+                <div class="input-group">
+                    <input type="number" id="wait_return_patient" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="wait_clinic">候診等候時間</label>
+                <div class="input-group">
+                    <input type="number" id="wait_clinic" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="wait_blood">抽血等候時間 (檢驗科)</label>
+                <div class="input-group">
+                    <input type="number" id="wait_blood" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="wait_radiation">放射線檢查等候時間 (醫影)</label>
+                <div class="input-group">
+                    <input type="number" id="wait_radiation" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="wait_registration">現場掛號等候時間</label>
+                <div class="input-group">
+                    <input type="number" id="wait_registration" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="wait_payment">批價繳費等候時間</label>
+                <div class="input-group">
+                    <input type="number" id="wait_payment" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="wait_pharmacy">領藥等候時間 (藥劑科)</label>
+                <div class="input-group">
+                    <input type="number" id="wait_pharmacy" min="0" placeholder="請輸入" required>
+                    <span class="unit">分鐘</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="subsection">1.2 病人安排各項門診檢查平均等候時間 (日數) 統計</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="exam_ct">電腦斷層 (CT)</label>
+                <div class="input-group">
+                    <input type="number" id="exam_ct" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exam_echo">心臟超音波</label>
+                <div class="input-group">
+                    <input type="number" id="exam_echo" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exam_abd_echo">腹部超音波</label>
+                <div class="input-group">
+                    <input type="number" id="exam_abd_echo" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exam_mammo">乳房攝影</label>
+                <div class="input-group">
+                    <input type="number" id="exam_mammo" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exam_ivu">泌尿道造影</label>
+                <div class="input-group">
+                    <input type="number" id="exam_ivu" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exam_broncho">支氣管鏡</label>
+                <div class="input-group">
+                    <input type="number" id="exam_broncho" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exam_pft">肺功能檢查</label>
+                <div class="input-group">
+                    <input type="number" id="exam_pft" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exam_cysto">膀胱鏡檢查</label>
+                <div class="input-group">
+                    <input type="number" id="exam_cysto" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+            <div class="form-group full-width">
+                <label for="exam_mri">磁振檢查 (MRI)</label>
+                <div class="input-group">
+                    <input type="number" id="exam_mri" min="0" step="0.1" placeholder="請輸入" required>
+                    <span class="unit">日</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="subsection">1.3 人員離職率統計表</div>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2">各類人員</th>
+                        <th colspan="4">年度別</th>
+                    </tr>
+                    <tr>
+                        <th>113.1.1~<br>113.12.31</th>
+                        <th>114.1.1~<br>114.12.31</th>
+                        <th>115.1.1~<br>115.12.31</th>
+                        <th>116.1.1~<br>116.12.31</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight: bold; background-color: #fafafa;">醫師</td>
+                        <td><input type="number" id="rate_dr_113" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_dr_114" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_dr_115" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_dr_116" step="0.01" placeholder="0.00"> %</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; background-color: #fafafa;">護理人員</td>
+                        <td><input type="number" id="rate_ns_113" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_ns_114" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_ns_115" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_ns_116" step="0.01" placeholder="0.00"> %</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; background-color: #fafafa;">醫事人員</td>
+                        <td><input type="number" id="rate_med_113" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_med_114" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_med_115" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_med_116" step="0.01" placeholder="0.00"> %</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; background-color: #fafafa;">行政人員</td>
+                        <td><input type="number" id="rate_adm_113" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_adm_114" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_adm_115" step="0.01" placeholder="0.00"> %</td>
+                        <td><input type="number" id="rate_adm_116" step="0.01" placeholder="0.00"> %</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="subsection">1.4 員工之教育及進修統計表</div>
+        <div style="overflow-x: auto;">
+            <table class="data-table" id="eduTable">
+                <thead>
+                    <tr>
+                        <th>年度別</th>
+                        <th>各類人員</th>
+                        <th>總人數<br>(A)</th>
+                        <th>院內教育<br>總時數 (B)</th>
+                        <th>院內教育每人<br>年平均時數 (C)</th>
+                        <th>院外教育<br>總時數 (D)</th>
+                        <th>院外教育每人<br>年平均時數 (E)</th>
+                        <th>合計每人<br>年平均時數 (F)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="4" style="font-weight: bold; background-color: #f9f9f9;">113年</td>
+                        <td>醫師</td>
+                        <td><input type="number" id="edu_113_dr_A" placeholder="人數" oninput="calcEdu('113_dr')"></td>
+                        <td><input type="number" id="edu_113_dr_B" step="0.1" placeholder="時數" oninput="calcEdu('113_dr')"></td>
+                        <td id="edu_113_dr_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_113_dr_D" step="0.1" placeholder="時數" oninput="calcEdu('113_dr')"></td>
+                        <td id="edu_113_dr_E" class="readonly-cell">-</td>
+                        <td id="edu_113_dr_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>護理人員</td>
+                        <td><input type="number" id="edu_113_ns_A" placeholder="人數" oninput="calcEdu('113_ns')"></td>
+                        <td><input type="number" id="edu_113_ns_B" step="0.1" placeholder="時數" oninput="calcEdu('113_ns')"></td>
+                        <td id="edu_113_ns_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_113_ns_D" step="0.1" placeholder="時數" oninput="calcEdu('113_ns')"></td>
+                        <td id="edu_113_ns_E" class="readonly-cell">-</td>
+                        <td id="edu_113_ns_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>醫事人員</td>
+                        <td><input type="number" id="edu_113_med_A" placeholder="人數" oninput="calcEdu('113_med')"></td>
+                        <td><input type="number" id="edu_113_med_B" step="0.1" placeholder="時數" oninput="calcEdu('113_med')"></td>
+                        <td id="edu_113_med_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_113_med_D" step="0.1" placeholder="時數" oninput="calcEdu('113_med')"></td>
+                        <td id="edu_113_med_E" class="readonly-cell">-</td>
+                        <td id="edu_113_med_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>行政人員</td>
+                        <td><input type="number" id="edu_113_adm_A" placeholder="人數" oninput="calcEdu('113_adm')"></td>
+                        <td><input type="number" id="edu_113_adm_B" step="0.1" placeholder="時數" oninput="calcEdu('113_adm')"></td>
+                        <td id="edu_113_adm_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_113_adm_D" step="0.1" placeholder="時數" oninput="calcEdu('113_adm')"></td>
+                        <td id="edu_113_adm_E" class="readonly-cell">-</td>
+                        <td id="edu_113_adm_F" class="readonly-cell">-</td>
+                    </tr>
+
+                    <tr>
+                        <td rowspan="4" style="font-weight: bold; background-color: #f9f9f9;">114年</td>
+                        <td>醫師</td>
+                        <td><input type="number" id="edu_114_dr_A" placeholder="人數" oninput="calcEdu('114_dr')"></td>
+                        <td><input type="number" id="edu_114_dr_B" step="0.1" placeholder="時數" oninput="calcEdu('114_dr')"></td>
+                        <td id="edu_114_dr_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_114_dr_D" step="0.1" placeholder="時數" oninput="calcEdu('114_dr')"></td>
+                        <td id="edu_114_dr_E" class="readonly-cell">-</td>
+                        <td id="edu_114_dr_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>護理人員</td>
+                        <td><input type="number" id="edu_114_ns_A" placeholder="人數" oninput="calcEdu('114_ns')"></td>
+                        <td><input type="number" id="edu_114_ns_B" step="0.1" placeholder="時數" oninput="calcEdu('114_ns')"></td>
+                        <td id="edu_114_ns_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_114_ns_D" step="0.1" placeholder="時數" oninput="calcEdu('114_ns')"></td>
+                        <td id="edu_114_ns_E" class="readonly-cell">-</td>
+                        <td id="edu_114_ns_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>醫事人員</td>
+                        <td><input type="number" id="edu_114_med_A" placeholder="人數" oninput="calcEdu('114_med')"></td>
+                        <td><input type="number" id="edu_114_med_B" step="0.1" placeholder="時數" oninput="calcEdu('114_med')"></td>
+                        <td id="edu_114_med_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_114_med_D" step="0.1" placeholder="時數" oninput="calcEdu('114_med')"></td>
+                        <td id="edu_114_med_E" class="readonly-cell">-</td>
+                        <td id="edu_114_med_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>行政人員</td>
+                        <td><input type="number" id="edu_114_adm_A" placeholder="人數" oninput="calcEdu('114_adm')"></td>
+                        <td><input type="number" id="edu_114_adm_B" step="0.1" placeholder="時數" oninput="calcEdu('114_adm')"></td>
+                        <td id="edu_114_adm_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_114_adm_D" step="0.1" placeholder="時數" oninput="calcEdu('114_adm')"></td>
+                        <td id="edu_114_adm_E" class="readonly-cell">-</td>
+                        <td id="edu_114_adm_F" class="readonly-cell">-</td>
+                    </tr>
+
+                    <tr>
+                        <td rowspan="4" style="font-weight: bold; background-color: #f9f9f9;">115年</td>
+                        <td>醫師</td>
+                        <td><input type="number" id="edu_115_dr_A" placeholder="人數" oninput="calcEdu('115_dr')"></td>
+                        <td><input type="number" id="edu_115_dr_B" step="0.1" placeholder="時數" oninput="calcEdu('115_dr')"></td>
+                        <td id="edu_115_dr_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_115_dr_D" step="0.1" placeholder="時數" oninput="calcEdu('115_dr')"></td>
+                        <td id="edu_115_dr_E" class="readonly-cell">-</td>
+                        <td id="edu_115_dr_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>護理人員</td>
+                        <td><input type="number" id="edu_115_ns_A" placeholder="人數" oninput="calcEdu('115_ns')"></td>
+                        <td><input type="number" id="edu_115_ns_B" step="0.1" placeholder="時數" oninput="calcEdu('115_ns')"></td>
+                        <td id="edu_115_ns_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_115_ns_D" step="0.1" placeholder="時數" oninput="calcEdu('115_ns')"></td>
+                        <td id="edu_115_ns_E" class="readonly-cell">-</td>
+                        <td id="edu_115_ns_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>醫事人員</td>
+                        <td><input type="number" id="edu_115_med_A" placeholder="人數" oninput="calcEdu('115_med')"></td>
+                        <td><input type="number" id="edu_115_med_B" step="0.1" placeholder="時數" oninput="calcEdu('115_med')"></td>
+                        <td id="edu_115_med_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_115_med_D" step="0.1" placeholder="時數" oninput="calcEdu('115_med')"></td>
+                        <td id="edu_115_med_E" class="readonly-cell">-</td>
+                        <td id="edu_115_med_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>行政人員</td>
+                        <td><input type="number" id="edu_115_adm_A" placeholder="人數" oninput="calcEdu('115_adm')"></td>
+                        <td><input type="number" id="edu_115_adm_B" step="0.1" placeholder="時數" oninput="calcEdu('115_adm')"></td>
+                        <td id="edu_115_adm_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_115_adm_D" step="0.1" placeholder="時數" oninput="calcEdu('115_adm')"></td>
+                        <td id="edu_115_adm_E" class="readonly-cell">-</td>
+                        <td id="edu_115_adm_F" class="readonly-cell">-</td>
+                    </tr>
+
+                    <tr>
+                        <td rowspan="4" style="font-weight: bold; background-color: #f9f9f9;">116年</td>
+                        <td>醫師</td>
+                        <td><input type="number" id="edu_116_dr_A" placeholder="人數" oninput="calcEdu('116_dr')"></td>
+                        <td><input type="number" id="edu_116_dr_B" step="0.1" placeholder="時數" oninput="calcEdu('116_dr')"></td>
+                        <td id="edu_116_dr_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_116_dr_D" step="0.1" placeholder="時數" oninput="calcEdu('116_dr')"></td>
+                        <td id="edu_116_dr_E" class="readonly-cell">-</td>
+                        <td id="edu_116_dr_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>護理人員</td>
+                        <td><input type="number" id="edu_116_ns_A" placeholder="人數" oninput="calcEdu('116_ns')"></td>
+                        <td><input type="number" id="edu_116_ns_B" step="0.1" placeholder="時數" oninput="calcEdu('116_ns')"></td>
+                        <td id="edu_116_ns_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_116_ns_D" step="0.1" placeholder="時數" oninput="calcEdu('116_ns')"></td>
+                        <td id="edu_116_ns_E" class="readonly-cell">-</td>
+                        <td id="edu_116_ns_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>醫事人員</td>
+                        <td><input type="number" id="edu_116_med_A" placeholder="人數" oninput="calcEdu('116_med')"></td>
+                        <td><input type="number" id="edu_116_med_B" step="0.1" placeholder="時數" oninput="calcEdu('116_med')"></td>
+                        <td id="edu_116_med_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_116_med_D" step="0.1" placeholder="時數" oninput="calcEdu('116_med')"></td>
+                        <td id="edu_116_med_E" class="readonly-cell">-</td>
+                        <td id="edu_116_med_F" class="readonly-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td>行政人員</td>
+                        <td><input type="number" id="edu_116_adm_A" placeholder="人數" oninput="calcEdu('116_adm')"></td>
+                        <td><input type="number" id="edu_116_adm_B" step="0.1" placeholder="時數" oninput="calcEdu('116_adm')"></td>
+                        <td id="edu_116_adm_C" class="readonly-cell">-</td>
+                        <td><input type="number" id="edu_116_adm_D" step="0.1" placeholder="時數" oninput="calcEdu('116_adm')"></td>
+                        <td id="edu_116_adm_E" class="readonly-cell">-</td>
+                        <td id="edu_116_adm_F" class="readonly-cell">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="btn-container">
+            <button type="submit" class="btn-submit">提交暫存資料</button>
+            <button type="button" id="exportBtn" class="btn-export">匯出 Excel (CSV)</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // 自動計算教育時數平均與合計
+    function calcEdu(prefix) {
+        const A = parseFloat(document.getElementById(`edu_${prefix}_A`).value) || 0;
+        const B = parseFloat(document.getElementById(`edu_${prefix}_B`).value) || 0;
+        const D = parseFloat(document.getElementById(`edu_${prefix}_D`).value) || 0;
+
+        if (A <= 0) {
+            document.getElementById(`edu_${prefix}_C`).innerText = "-";
+            document.getElementById(`edu_${prefix}_E`).innerText = "-";
+            document.getElementById(`edu_${prefix}_F`).innerText = "-";
+            return;
+        }
+
+        const C = Math.round((B / A) * 10) / 10;   // 院內平均取小數1位
+        const E = Math.round((D / A) * 100) / 100; // 院外平均取小數2位
+        const F = Math.round((C + E) * 100) / 100; // 合計取小數2位
+
+        document.getElementById(`edu_${prefix}_C`).innerText = C.toFixed(1);
+        document.getElementById(`edu_${prefix}_E`).innerText = E.toFixed(2);
+        document.getElementById(`edu_${prefix}_F`).innerText = F.toFixed(2);
+    }
+
+    // 處理表單提交
+    document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const inputs = document.querySelectorAll('input[type="number"]');
+        let isValid = true;
+        inputs.forEach(input => {
+            if (input.value !== "" && parseFloat(input.value) < 0) {
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
+            alert('請檢查輸入欄位，數值不能為負數！');
+            return;
+        }
+
+        alert('【系統提示】第一篇經營管理資料（空白範本填報）已暫存成功！\n您可以點擊「匯出 Excel」下載目前填寫的報表。');
+    });
+
+    // 處理匯出 CSV (可直接用 Excel 開啟)
+    document.getElementById('exportBtn').addEventListener('click', function() {
+        const period = document.getElementById('year_period').value;
+        const csvRows = [];
+        
+        // 標題列
+        csvRows.push(['醫院評鑑補充資料表 - 第一篇經營管理', '']);
+        csvRows.push(['資料統計區間', period]);
+        csvRows.push(['', '']); // 空行
+        
+        // 1.1 門診等候時間
+        csvRows.push(['1.1 門診病人等候時間統計項目', '時間 (分鐘)']);
+        csvRows.push(['初診病人的門診等候時間', document.getElementById('wait_new_patient').value || '0']);
+        csvRows.push(['複診病人的門診等候時間', document.getElementById('wait_return_patient').value || '0']);
+        csvRows.push(['候診等候時間', document.getElementById('wait_clinic').value || '0']);
+        csvRows.push(['抽血等候時間(檢驗科)', document.getElementById('wait_blood').value || '0']);
+        csvRows.push(['放射線檢查等候時間(醫影)', document.getElementById('wait_radiation').value || '0']);
+        csvRows.push(['現場掛號等候時間', document.getElementById('wait_registration').value || '0']);
+        csvRows.push(['批價繳費等候時間', document.getElementById('wait_payment').value || '0']);
+        csvRows.push(['領藥等候時間(藥劑科)', document.getElementById('wait_pharmacy').value || '0']);
+        
+        csvRows.push(['', '']); // 空行
+        
+        // 1.2 檢查等候時間
+        csvRows.push(['1.2 各項門診檢查排程統計項目', '等候日數 (日)']);
+        csvRows.push(['電腦斷層 (CT)', document.getElementById('exam_ct').value || '0']);
+        csvRows.push(['心臟超音波', document.getElementById('exam_echo').value || '0']);
+        csvRows.push(['腹部超音波', document.getElementById('exam_abd_echo').value || '0']);
+        csvRows.push(['乳房攝影', document.getElementById('exam_mammo').value || '0']);
+        csvRows.push(['泌尿道造影', document.getElementById('exam_ivu').value || '0']);
+        csvRows.push(['支氣管鏡', document.getElementById('exam_broncho').value || '0']);
+        csvRows.push(['肺功能檢查', document.getElementById('exam_pft').value || '0']);
+        csvRows.push(['膀胱鏡檢查', document.getElementById('exam_cysto').value || '0']);
+        csvRows.push(['磁振檢查 (MRI)', document.getElementById('exam_mri').value || '0']);
+
+        csvRows.push(['', '']); // 空行
+
+        // 1.3 依據選擇的區間，連動帶出單年離職率
+        let yearKey = '115';
+        if (period.includes('113')) yearKey = '113';
+        else if (period.includes('114')) yearKey = '114';
+        else if (period.includes('116')) yearKey = '116';
+
+        csvRows.push([`1.3 人員離職率統計 (${yearKey}年度別)`, '離職率 (%)']);
+        csvRows.push(['醫師', (document.getElementById(`rate_dr_${yearKey}`).value || '0') + '%']);
+        csvRows.push(['護理人員', (document.getElementById(`rate_ns_${yearKey}`).value || '0') + '%']);
+        csvRows.push(['醫事人員', (document.getElementById(`rate_med_${yearKey}`).value || '0') + '%']);
+        csvRows.push(['行政人員', (document.getElementById(`rate_adm_${yearKey}`).value || '0') + '%']);
+
+        csvRows.push(['', '']); // 空行
+
+        // 1.4 匯出完整的教育訓練資料
+        csvRows.push(['1.4 員工之教育及進修統計大表', '', '', '', '', '', '', '']);
+        csvRows.push(['年度別', '各類人員', '總人數(A)', '院內教育總時數(B)', '院內每人年平均(C)', '院外教育總時數(D)', '院外每人年平均(E)', '合計每人年平均(F)']);
+        
+        const years = ['113', '114', '115', '116'];
+        const roles = [{ k: 'dr', n: '醫師' }, { k: 'ns', n: '護理人員' }, { k: 'med', n: '醫事人員' }, { k: 'adm', n: '行政人員' }];
+        
+        years.forEach(y => {
+            roles.forEach(r => {
+                const prefix = `${y}_${r.k}`;
+                const A = document.getElementById(`edu_${prefix}_A`).value || '0';
+                const B = document.getElementById(`edu_${prefix}_B`).value || '0';
+                const C = document.getElementById(`edu_${prefix}_C`).innerText;
+                const D = document.getElementById(`edu_${prefix}_D`).value || '0';
+                const E = document.getElementById(`edu_${prefix}_E`).innerText;
+                const F = document.getElementById(`edu_${prefix}_F`).innerText;
+                csvRows.push([`${y}年`, r.n, A, B, C, D, E, F]);
+            });
+        });
+
+        // 轉為 CSV 字串，並加入 UTF-8 BOM
+        const csvString = '\uFEFF' + csvRows.map(row => row.join(',')).join('\n');
+        
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        
+        link.setAttribute("href", url);
+        link.setAttribute("download", `醫院評鑑補充資料_${period.replace(/~/g, '_')}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+</script>
+
+</body>
+</html>
